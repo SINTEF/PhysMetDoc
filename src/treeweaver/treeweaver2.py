@@ -10,11 +10,10 @@ from datetime import datetime
 from pathlib import Path
 
 import parse
+import tablestack.io
 import yaml
+from tablestack import Table, Tables
 from wcmatch import glob
-
-import tabular.io
-from tabular import Table, Tables
 
 __version__ = "2.0"
 
@@ -521,7 +520,7 @@ class Treeweaver:
                 - "Modification date"
                 - "Creation date"
                 - "Path"
-            outformat: Output format. Any format supported by tabular.
+            outformat: Output format. Any format supported by tablestack.
                 Single-file formats: xlsx, json
                 Multi-file formats: csv
                 If not provided, format is inferred from `path` file extension.
@@ -558,7 +557,7 @@ class Treeweaver:
                 for filename in p.glob(f"*.{outformat}"):
                     oldtables.append(Tables.read(filename))
             else:
-                oldtables = tabular.io.read(p, format=outformat, **kwargs)
+                oldtables = tablestack.io.read(p, format=outformat, **kwargs)
             tables = self.totables(docs, oldtables=oldtables)
         else:
             tables = self.totables(docs)
@@ -678,7 +677,7 @@ def main(argv: list[str] | None = None):
         "--format",
         "-f",
         help=(
-            "Output format. Any format supported by tabular.\n"
+            "Output format. Any format supported by tablestack.\n"
             "Single-file formats: xlsx, json\n"
             "Multi-file formats: csv"
         ),

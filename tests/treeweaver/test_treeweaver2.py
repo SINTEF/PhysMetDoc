@@ -7,8 +7,8 @@ import shutil
 from pathlib import Path
 
 import pytest
+from tablestack import Table
 
-from tabular import Table
 from treeweaver.treeweaver2 import (
     Pattern,
     PatternSpecError,

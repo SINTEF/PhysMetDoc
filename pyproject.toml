@@ -24,10 +24,11 @@ dependencies = [
     "tripper[datadoc]>=0.5.5",
     "jsonschema>=4.26.0",
     "requests>=2.34.2",
+    "tablestack>=0.2.0",
 ]
 
 [project.optional-dependencies]
-excel = ["openpyxl"]
+excel = ["tablestack[excel]"]
 callfunctions = [
     "pillow>=12.0.0",
     "ncempy>=1.16",
@@ -66,12 +67,11 @@ packages = [
     "src/extract_prefixes.py",
     "src/compositions",
     "src/oold_converter",
-    "src/tabular",
     "src/treeweaver",
 ]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src/oold_converter", "/src/tabular", "/src/treeweaver"]
+include = ["/src/oold_converter", "/src/treeweaver"]
 
 [tool.hatch.metadata]
 allow-direct-references = true
@@ -97,6 +97,5 @@ indent-style = "space"
 known-first-party = [
     "extract_prefixes",
     "oold_converter",
-    "tabular",
     "treeweaver",
 ]
