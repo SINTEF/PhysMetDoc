@@ -8,8 +8,7 @@ from pathlib import Path
 
 import keyring
 import requests
-
-from tabular import Tables
+from tablestack import Tables
 
 thisdir = Path(__file__).resolve().parent
 xlsxfile = thisdir / "shared_resources.xlsx"

@@ -7,9 +7,9 @@ import warnings
 from pathlib import Path
 from typing import Any
 
+from tablestack import Table
 from wcmatch import glob
 
-from tabular import Table
 from treeweaver.treeweaver2 import PathType
 
 

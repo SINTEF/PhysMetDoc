@@ -6,11 +6,11 @@ from pathlib import Path
 
 import keyring
 import requests
+from tablestack import Tables
 from tripper import EMMO, Triplestore
 from tripper.datadoc import TableDoc, get_context
 
 from extract_prefixes import parse
-from tabular import Tables
 from treeweaver import Treeweaver
 
 rootdir = Path(__file__).resolve().parent.parent
