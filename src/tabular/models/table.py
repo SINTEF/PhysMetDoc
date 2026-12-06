@@ -3,20 +3,15 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import (
     Any,
-    Dict,
-    Iterator,
-    List,
     Literal,
-    Optional,
-    Sequence,
-    Union,
 )
 
-PathType = Union[str, Path]
-IndexType = Union[int, str]
+PathType = str | Path
+IndexType = int | str
 
 
 logger = logging.getLogger(__name__)
@@ -37,9 +32,9 @@ class Table:
 
     def __init__(
         self,
-        name: Optional[str] = None,
-        headers: Optional[List[str]] = None,
-        rows: Optional[List[List[Any]]] = None,
+        name: str | None = None,
+        headers: list[str] | None = None,
+        rows: list[list[Any]] | None = None,
     ):
         """
         Initializes a new Table.
@@ -54,7 +49,7 @@ class Table:
         """
         self.name = name
         self.headers = headers if headers is not None else []
-        self.rows: List[List[Any]] = []
+        self.rows: list[list[Any]] = []
         if rows:
             self.append_rows(rows)
 
@@ -81,7 +76,7 @@ class Table:
                 if i < len(widths) and len(cell) > widths[i]:
                     widths[i] = len(cell)
 
-        def fmt_row(row_data: List[str]) -> str:
+        def fmt_row(row_data: list[str]) -> str:
             return (
                 "| "
                 + " | ".join(
@@ -115,7 +110,7 @@ class Table:
             f"columns={len(self.headers)}, rows={len(self.rows)})>"
         )
 
-    def __getitem__(self, key: IndexType) -> List[Any]:
+    def __getitem__(self, key: IndexType) -> list[Any]:
         """
         Allows indexing into the table to get a row or a column.
 
@@ -142,7 +137,7 @@ class Table:
             "Key must be an integer (row index) or string (column name)."
         )
 
-    def __iter__(self) -> Iterator[List[Any]]:
+    def __iter__(self) -> Iterator[list[Any]]:
         """
         Allows iterating over the rows of the table.
 
@@ -157,7 +152,7 @@ class Table:
     def read(
         cls,
         path: PathType,
-        format: Optional[str] = None,
+        format: str | None = None,
         sheet: IndexType = 0,
         **kwargs: Any,
     ) -> Table:
@@ -179,7 +174,6 @@ class Table:
         Raises:
             ValueError: If the target file contains multiple tables.
         """
-        # pylint: disable=import-outside-toplevel
         from tabular.io import read
 
         sheets = None if sheet is None else [sheet]
@@ -190,16 +184,16 @@ class Table:
                 "Expected a single table but found multiple. "
                 "Use Tables.read() instead."
             )
-        return getattr(tables, "first")
+        return tables.first
 
     # --- Instance Methods ---
 
     def write(
         self,
-        path: Optional[PathType] = None,
-        format: Optional[str] = None,
+        path: PathType | None = None,
+        format: str | None = None,
         **kwargs: Any,
-    ) -> Optional[str]:
+    ) -> str | None:
         """
         Writes this Table directly to a file or returns a string.
 
@@ -211,12 +205,11 @@ class Table:
         Returns:
             Optional[str]: Serialized string if path is None, else None.
         """
-        # pylint: disable=import-outside-toplevel
         from tabular.io import write
 
         return write(self, path=path, format=format, **kwargs)
 
-    def append_row(self, row: List[Any]) -> None:
+    def append_row(self, row: list[Any]) -> None:
         """
         Appends a single row to the table sequentially.
 
@@ -235,7 +228,7 @@ class Table:
             raise ValueError(msg)
         self.rows.append(list(row))
 
-    def append_rows(self, rows: List[List[Any]]) -> None:
+    def append_rows(self, rows: list[list[Any]]) -> None:
         """
         Appends multiple rows to the table sequentially.
 
@@ -285,23 +278,23 @@ class Table:
                 row.extend([None] * len(new_headers))
 
         for other_row in other.rows:
-            row_dict = dict(zip(other.headers, other_row))
-            mapped_row = [row_dict.get(h, None) for h in self.headers]
+            row_dict = dict(zip(other.headers, other_row, strict=True))
+            mapped_row = [row_dict.get(h) for h in self.headers]
             self.rows.append(mapped_row)
 
-    def to_dict_list(self) -> List[Dict[str, Any]]:
+    def to_dict_list(self) -> list[dict[str, Any]]:
         """
         Converts table into a list of dicts mapping headers to values.
 
         Returns:
             List[Dict[str, Any]]: A list where each dict represents one row.
         """
-        return [dict(zip(self.headers, row)) for row in self.rows]
+        return [dict(zip(self.headers, row, strict=True)) for row in self.rows]
 
     def match_rows(
         self,
-        columns: Union[IndexType, Sequence[IndexType]],
-        values: Union[Any, Sequence[Any]],
+        columns: IndexType | Sequence[IndexType],
+        values: Any | Sequence[Any],
     ) -> list:
         """
         Matches rows whose values in the specified columns equals `values`.
@@ -322,16 +315,15 @@ class Table:
         if isinstance(columns, (str, int)):
             columns, values = [columns], [values]
         rows = self.rows
-        for col, value in zip(columns, values):
+        for col, value in zip(columns, values, strict=True):
             i = self.headers.index(col) if isinstance(col, str) else col
             rows = [row for row in rows if row[i] == value]
         return rows
 
-    # pylint: disable=too-many-arguments,too-many-positional-arguments
     def lookup(
         self,
-        columns: Union[IndexType, Sequence[IndexType]],
-        values: Union[Any, Sequence[Any]],
+        columns: IndexType | Sequence[IndexType],
+        values: Any | Sequence[Any],
         outcol: IndexType,
         mode: Literal["unique", "all", "first"] = "all",
         default: Any = NODEFAULT,
